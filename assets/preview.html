@@ -11,6 +11,8 @@ main small{letter-spacing:3px;color:#c3b4ff;font-weight:600}
 button,a{color:inherit;font:inherit;border:0;text-decoration:none;cursor:pointer;background:none}
 main button,main a{padding:12px 22px;border-radius:10px;background:#ffffff0d;border:1px solid #ffffff22;display:inline-block;margin:4px}
 main button{background:#cabfff;color:#161330;font-weight:650}
+#apk{margin-left:10px;font-size:14px;padding:9px 13px}
+#apk[aria-pressed=false]{background:#282343;color:#e8e8f4}
 .backdrop{position:fixed;inset:0;background:rgba(0,0,0,.5);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:10003}
 .panel{width:min(var(--width),100vw - 40px);max-height:min(var(--height),100dvh - 40px);display:flex;flex-direction:column;overflow:hidden;border-radius:12px;border:1px solid var(--lumiverse-border);background:var(--lumiverse-bg)}
 header{padding:12px 16px;border-bottom:1px solid var(--lumiverse-border);display:flex;align-items:center;justify-content:space-between}
@@ -19,10 +21,14 @@ header button{font-size:22px;padding:4px;line-height:16px;color:#b0b2cb}
 .body{padding:16px;overflow-y:auto;flex:1}
 @media(max-width:520px){.panel{width:calc(100vw - 24px);max-height:calc(100dvh - 24px)}}
 </style>
-<main><small>LUMIVERSE</small><h1>Switch to staging</h1><div><button id="open">One extension</button><button id="many">Three extensions</button><a href="Lumiverse-staging.mp4" download>Download video</a></div></main>
+<main><small>LUMIVERSE</small><h1>Update guides</h1>
+<div><label>Simulated branch <select style="padding:8px 10px;border-radius:8px;background:#282343;color:white;font:inherit"><option>main</option><option>staging</option><option>unknown</option></select></label><button id="apk" aria-pressed="false">Local Android APK</button></div>
+<div><button id="open">One extension</button><button id="many">Three extensions</button></div>
+<div><a href="Lumiverse-update.mp4" download>Update video</a><a href="Lumiverse-staging.mp4" download>Switch video</a></div></main>
 <script type="module">
-export const duration = 24;
-export function drawGuide(canvas, t) {
+export const durations = { switch: 24, update: 28 };
+export function drawGuide(canvas, t, guide = "switch") {
+  const updating = guide === "update";
   const c = canvas.getContext("2d");
   const white = "#faf9ff", dim = "#b4bad4", lilac = "#bda8ff", mint = "#74ecd2";
   const tau = Math.PI * 2;
@@ -167,25 +173,45 @@ export function drawGuide(canvas, t) {
     gradient.addColorStop(1, "#5be4ff");
     c.save();
     c.translate(0, Math.sin(t * 2) * 6);
-    const line = "M832 523V182M832 499C832 312 1064 436 1064 229";
     c.shadowColor = "#9764ff";
     c.shadowBlur = 46;
-    path(line, gradient, 22);
-    path(line, "#ffffff88", 5);
-    for (const [x, y, color] of [[832, 182, "#bf97ff"], [832, 523, "#92dcff"], [1064, 229, mint]]) {
-      glow(x, y, 115, color + "85");
-      circle(x, y, 54, gradient);
-      circle(x, y, 38, "#211c46");
-      circle(x, y, 19, color);
-      circle(x - 5, y - 6, 6, white);
+    if (updating) {
+      glow(935, 353, 264, "#624ab989");
+      c.save();
+      c.translate(935, 353);
+      c.rotate(t * 0.46);
+      for (let i = 0;i < 2; i++) {
+        c.rotate(Math.PI);
+        const arc = "M-170 -10A170 170 0 0 1 151 -78L161 -151M151 -78L80 -95";
+        path(arc, i ? mint : lilac, 23);
+        path(arc, "#ffffff88", 5);
+      }
+      c.restore();
+      c.save();
+      c.translate(0, 8 * Math.sin(4 * t));
+      path("M935 269V402M873 345L935 407L997 345", gradient, 25);
+      path("M935 269V402M873 345L935 407L997 345", "#ffffffaa", 5);
+      c.restore();
+      path("M870 449H1000", mint, 13);
+    } else {
+      const line = "M832 523V182M832 499C832 312 1064 436 1064 229";
+      path(line, gradient, 22);
+      path(line, "#ffffff88", 5);
+      for (const [x, y, color] of [[832, 182, "#bf97ff"], [832, 523, "#92dcff"], [1064, 229, mint]]) {
+        glow(x, y, 115, color + "85");
+        circle(x, y, 54, gradient);
+        circle(x, y, 38, "#211c46");
+        circle(x, y, 19, color);
+        circle(x - 5, y - 6, 6, white);
+      }
     }
     c.restore();
     text("L U M I V E R S E", 82, 146, 23, "#d0c2ff", 700, 2);
-    text("Switch to", 76, 289, 111, white, 700, -5);
+    text(updating ? "Update" : "Switch to", 76, 289, 111, white, 700, -5);
     const g = c.createLinearGradient(70, 0, 530, 0);
     g.addColorStop(0, "#be98ff");
     g.addColorStop(1, "#8cd9ff");
-    text("staging", 74, 412, 130, g, 740, -6);
+    text(updating ? "Lumiverse" : "staging", 74, 412, updating ? 113 : 130, g, 740, -6);
     text("Operator settings guide", 83, 502, 35, "#d1d4e8", 450);
   });
   scene(2.2, 7.6, () => {
@@ -267,8 +293,10 @@ export function drawGuide(canvas, t) {
         const x = 456 + 241 * (i % 3), y = i < 3 ? 344 : 469;
         box(x, y, 219, 108, 12, "#1c2032", "#36394e");
         text(label, x + 20, y + 37, 21, dim, 600);
-        if (i < 3)
+        if (i < 3 || updating && i === 4)
           box(x + 20, y + 65, 96, 12, 6, "#41475e");
+        else if (updating && i === 3)
+          text("staging", x + 20, y + 82, 29, white, 650);
         else
           text(["main", "1.2.5", "Connected"][i - 3], x + 20, y + 82, 29, i === 5 ? mint : white, 650);
       });
@@ -276,6 +304,95 @@ export function drawGuide(canvas, t) {
     }
     point(312, 578, (t - 8.9) * 0.86);
   });
+  if (updating) {
+    scene(11.2, 18.7, () => {
+      const available = t >= 14.75;
+      step(3, available ? "Choose Apply Update" : "Check for Updates", available ? "Apply Update appears only when an update is available." : "In Server Controls, check for updates on your current branch.");
+      box(70, 211, 1140, 448, 26, "#121525", "#49445f");
+      text("RUNNER IPC", 114, 283, 23, dim, 650, 1);
+      circle(317, 274, 8, mint);
+      text("Connected", 340, 284, 30, mint, 620);
+      if (available) {
+        c.save();
+        c.globalAlpha *= ease((t - 14.75) * 3);
+        box(854, 241, 308, 66, 33, "#153838", "#337363");
+        icon(877, 256, 1.45, check, mint);
+        text("3 updates available", 925, 282, 24, mint, 600);
+        c.restore();
+      } else if (t >= 13.36) {
+        c.beginPath();
+        c.arc(817, 273, 16, t * 6, t * 6 + 4.6);
+        c.lineWidth = 4;
+        c.strokeStyle = lilac;
+        c.stroke();
+        text("Checking for updates...", 854, 282, 25, lilac, 570);
+      }
+      path("M111 330h1054", "#343951", 2);
+      text("Server Controls", 111, 393, 37, white, 650);
+      const shift = move(0, 328, (t - 14.75) * 2.4);
+      box(111, 430, 349, 81, 14, "#25293d", "#464a66");
+      icon(137, 453, 1.4, "M21 5v6h-6M3 19v-6h6M21 11A9 9 0 0 0 4 8M3 13A9 9 0 0 0 20 16", lilac);
+      text("Check for Updates", 185, 480, 28, white, 570);
+      if (available) {
+        c.save();
+        c.globalAlpha *= ease((t - 15.04) * 3);
+        box(480, 430, 308, 81, 14, "#bfaff8");
+        icon(507, 453, 1.4, "M12 3v12M6 9l6 6 6-6M3 16v5h18v-5", "#201637");
+        text("Apply Update", 557, 480, 29, "#201637", 650);
+        c.restore();
+      }
+      box(480 + shift, 430, 328, 81, 14, "#25293d", "#464a66");
+      icon(506 + shift, 453, 1.4, branch);
+      text("Switch to main", 560 + shift, 480, 27, dim, 550);
+      const restartX = available ? 111 : 828, restartY = available ? 536 : 430;
+      box(restartX, restartY, 300, 81, 14, "#25293d", "#464a66");
+      text("Restart Server", restartX + 57, restartY + 50, 27, dim, 550);
+      text("Shut Down", available ? 481 : 143, 586, 26, "#f7a8b6", 550);
+      if (!available)
+        focus(111, 430, 349, 81, t - 11.65);
+      focus(475, 425, 318, 91, t - 15.48);
+      point(387, 493, (t - 12.02) * 0.8);
+      point(702, 493, (t - 15.92) * 0.76, 378, 546);
+    });
+    scene(18.7, 24.2, () => {
+      step(4, "Confirm Update & Restart", "Save your work and warn everyone on the server first.");
+      box(145, 215, 990, 436, 27, "#171a2e", "#57526d");
+      circle(220, 290, 32, "#473749");
+      text("!", 214, 301, 34, "#ffd19c", 730);
+      text("Apply Update", 278, 304, 42, white, 660, -0.8);
+      text("This will pull the latest changes (3 commits), reinstall", 198, 378, 32, "#dadeef");
+      text("dependencies, rebuild the frontend, and restart the", 198, 425, 32, "#dadeef");
+      text("server. Your browser will temporarily disconnect.", 198, 472, 32, "#dadeef");
+      text("Cancel", 566, 576, 30, dim, 550);
+      box(716, 524, 365, 82, 16, "#c6afff");
+      text("Update & Restart", 774, 575, 30, "#1d1436", 660);
+      focus(711, 519, 375, 92, t - 20.3);
+      point(985, 586, (t - 21.45) * 0.74);
+    });
+    scene(24.2, 29, () => {
+      step(5, "Wait for Lumiverse to reconnect", "Once you’re back, reopen the extension.");
+      const u = ease((t - 26.06) * 2.5);
+      box(279, 260, 722, 323, 28, "#15192b", "#4f4c6c");
+      glow(640, 390, 157, u ? "#43e1bd55" : "#7962e748");
+      if (!u) {
+        c.beginPath();
+        c.arc(640, 384, 48, t * 5, t * 5 + 4.7);
+        c.lineWidth = 9;
+        c.strokeStyle = lilac;
+        c.stroke();
+        text("Reconnecting…", 503, 506, 40, white, 590, -0.5);
+      } else {
+        circle(640, 384, 62 * u, "#1e524f");
+        c.save();
+        c.globalAlpha *= u;
+        icon(601, 345, 3.25, check, mint);
+        text("Back online", 532, 512, 41, mint, 660, -0.6);
+        c.restore();
+      }
+    });
+    c.restore();
+    return;
+  }
   scene(11.2, 15.7, () => {
     step(3, "Choose Switch to staging", "Check that Branch is main and Runner IPC is connected.");
     box(70, 211, 1140, 448, 26, "#121525", "#49445f");
@@ -343,8 +460,7 @@ export function drawGuide(canvas, t) {
 }
 
 
-const warning = "Error! Please update your Lumiverse build. If you are up to date but still getting this error, you are on the wrong branch! Please switch to the staging branch of Lumiverse. You can do this in your operator settings menu. See the discord for help.";
-export function showUpdate(host) {
+export function showUpdate(host, branch) {
   const name = host.manifest.name;
   const existing = document.querySelector("[data-lv-staging-guide]");
   const others = existing?.shadowRoot?.querySelector(".others");
@@ -360,7 +476,9 @@ export function showUpdate(host) {
       others.hidden = !others.querySelector("b");
     };
   }
-  const modal = host.ui.showModal({ title: name + " · Lumiverse update required", width: 680, maxHeight: 810 });
+  const localApk = window.__LUMIVERSE_ANDROID_LOCAL__ === true;
+  const warning = localApk ? "Error! This extension needs a newer Lumiverse Android app. Your server runs on this device and updates with the APK." : branch === "main" ? "Error! Please update your Lumiverse build. If you are up to date but still getting this error, you are on the wrong branch! Please switch to the staging branch of Lumiverse. You can do this in your operator settings menu. See the discord for help." : branch === "staging" ? "Error! Your Lumiverse staging build needs an update. Ask the server owner to open Settings → Operator and select Check for Updates. If no update is available, see the Discord for help." : "Error! Please update Lumiverse. We couldn’t confirm your branch. Ask the server owner to check Settings → Operator. If Branch says main, see the staging guide below.";
+  const modal = host.ui.showModal({ title: name + " · Lumiverse update required", width: localApk ? 500 : 680, maxHeight: 810 });
   const root = modal.root;
   root.dataset.lvStagingGuide = name;
   const pane = root.attachShadow({ mode: "open" });
@@ -374,6 +492,17 @@ export function showUpdate(host) {
     strong{font-weight:680}
     .others{margin:0 3px 14px;font-size:14px;overflow-wrap:anywhere}
     .others b+b::before{content:", ";font-weight:400}
+    .apk{background:linear-gradient(135deg,#272143,#121a30);color:#f3f1ff;border:1px solid #514975;border-radius:14px;padding:16px}
+    .apk h4{display:flex;align-items:center;gap:10px;margin:0;font-size:17px;font-weight:650}
+    .apk h4 svg{flex:none;color:#c7b8ff}
+    .apk ol{border:0;margin:13px 0 0;padding:0;list-style:none;counter-reset:step}
+    .apk li{counter-increment:step;position:relative;padding:0 0 0 32px;margin:0 0 12px}
+    .apk li::before{content:counter(step);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:#43396a;color:#e0d8ff;text-align:center;font:650 13px/22px system-ui}
+    .apk p{padding-top:12px;margin:0;border-top:1px solid #7777a055;color:#c5f5eb}
+    .releases{font-size:14px;color:inherit;text-underline-offset:3px;padding:8px 2px}
+    .choices{display:flex;gap:4px;margin:0 0 14px;padding:4px;background:#8580ac20;border-radius:10px}
+    .choices button{flex:1;font-size:14px;font-weight:600;padding:7px 3px;border-radius:7px}
+    .choices [aria-pressed=true]{background:#c7b8ff;color:#211935}
     .film{border-radius:13px;position:relative;overflow:hidden;box-shadow:0 0 0 1px #8884b23d;background:#0b0d1b;color:white;isolation:isolate}
     canvas{display:block;width:100%;height:auto}
     .cover{position:absolute;inset:0;width:100%;display:flex;align-items:end;padding:0 0 6% 6.4%}
@@ -405,13 +534,31 @@ export function showUpdate(host) {
     <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 4a2.3 2.3 0 0 1 4 0l8 14a2.2 2.2 0 0 1-2 3H4a2.2 2.2 0 0 1-2-3Z"/><path d="M12 9v4m0 4v.1"/></svg>
     <div><strong>${warning.slice(0, 6)}</strong>${warning.slice(6)}</div>
   </div>
+  ${localApk ? `
+  <section class="apk">
+    <h4><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="5" y="1.5" width="14" height="21" rx="3"/><path d="M12 6v8m-3-3 3 3 3-3M11 19h2"/></svg>Update the Android app</h4>
+    <ol>
+      <li>Touch and hold with two fingers to open the app controls, or press <b>Back</b> on the first page.</li>
+      <li>Tap <b>Check for app updates</b>.</li>
+      <li>If an update is available, tap <b>View update</b>. Download the APK and install it over the existing app.</li>
+    </ol>
+    <p>Already up to date? Wait for the next nightly build. The app checks again when you open it.</p>
+  </section>
+  <div class="footer">
+    <a class="releases" href="https://github.com/prolix-oc/Lumiverse-AndroidApp/releases" target="_blank" rel="noopener noreferrer">Official APK releases</a>
+    <button class="close">Got it</button>
+  </div>` : `
+  <div class="choices" role="group" aria-label="Choose a guide" hidden>
+    <button data-guide="update">Update Lumiverse</button>
+    <button data-guide="switch">Switch to staging</button>
+  </div>
   <div class="film">
-    <canvas width="1280" height="720" role="img" aria-label="Switch to staging. The written steps below describe the animation."></canvas>
-    <button class="cover" aria-label="Play staging guide, 24 seconds"><span class="start"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 1l12 7-12 7z"/></svg><span>Play guide</span><span class="time">0:24</span></span></button>
+    <canvas width="1280" height="720" role="img"></canvas>
+    <button class="cover"><span class="start"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 1l12 7-12 7z"/></svg><span>Play guide</span><span class="time"></span></span></button>
     <div class="controls" hidden>
       <button class="toggle" aria-label="Pause"><svg width="17" height="17" viewBox="0 0 16 16"><path fill="currentColor"/></svg></button>
-      <input aria-label="Guide position in seconds" type="range" min="0" max="24" value="0" step=".05">
-      <span class="clock">0:00 / 0:24</span>
+      <input aria-label="Guide position in seconds" type="range" min="0" value="0" step=".05">
+      <span class="clock"></span>
       <button class="full" aria-label="Full screen"><svg width="16" height="16" viewBox="0 0 16 16"><path stroke="currentColor" stroke-width="1.6" fill="none" d="M1 6V1h5M10 1h5v5M15 10v5h-5M6 15H1v-5"/></svg></button>
     </div>
   </div>
@@ -423,10 +570,27 @@ export function showUpdate(host) {
     <li>Sign in as the server owner or ask the owner to make the change. Open the drawer using the <b>sparkle tab</b> on the edge of the screen, on the right by default.</li>
     <li>Click the <b>Settings</b> gear at the bottom of the drawer sidebar. On phones, it’s at the right end of the top row.</li>
     <li>Scroll down the Settings tabs to <b>Operator</b>. On phones, swipe left across the tabs. Check <b>Branch</b> and make sure <b>Runner IPC</b> says <b>Connected</b>.</li>
-    <li>If the branch is <b>main</b>, choose <b>Switch to staging</b> under <b>Server Controls</b>. If it already says <b>staging</b>, choose <b>Check for Updates</b> and apply any available update.</li>
-    <li>Save your work and warn other users before confirming. The server will restart for everyone.</li>
-    <li>After reconnecting, verify that <b>Branch</b> says <b>staging</b>.</li>
-  </ol>`;
+    <li data-for="switch">If the branch is <b>main</b>, choose <b>Switch to staging</b> under <b>Server Controls</b>.</li>
+    <li data-for="switch">Save your work and warn other users before confirming. The server will restart for everyone.</li>
+    <li data-for="switch">After reconnecting, verify that <b>Branch</b> says <b>staging</b>.</li>
+    <li data-for="update">Under <b>Server Controls</b>, choose <b>Check for Updates</b>. If an update is available, select <b>Apply Update</b>.</li>
+    <li data-for="update">Save your work and warn other users. Select <b>Update &amp; Restart</b> to restart the server for everyone.</li>
+    <li data-for="update">Wait for Lumiverse to reconnect and reopen the extension. If the warning persists or there is no update, ask for help on Discord.</li>
+  </ol>`}`;
+  pane.querySelector(".close").onclick = () => modal.dismiss();
+  const escape = (event) => {
+    if (event.key === "Escape" && !document.fullscreenElement)
+      modal.dismiss();
+  };
+  root.addEventListener("keydown", escape);
+  modal.onDismiss(() => root.removeEventListener("keydown", escape));
+  root.tabIndex = -1;
+  root.focus({ preventScroll: true });
+  if (!localApk)
+    setupPlayer(pane, modal, branch);
+  return () => modal.dismiss();
+}
+function setupPlayer(pane, modal, branch) {
   const film = pane.querySelector(".film");
   const canvas = pane.querySelector("canvas");
   const cover = pane.querySelector(".cover");
@@ -437,12 +601,40 @@ export function showUpdate(host) {
   const full = pane.querySelector(".full");
   const steps = pane.querySelector(".steps");
   const list = pane.querySelector("ol");
+  const choices = pane.querySelector(".choices");
+  choices.hidden = branch === "main" || branch === "staging";
+  let guide = branch === "main" ? "switch" : "update";
+  let duration = durations[guide];
   let frame = 0, playing = false, position = 0, start = 0;
+  function selectGuide(next) {
+    play(false);
+    guide = next;
+    duration = durations[next];
+    range.max = String(duration);
+    cover.hidden = false;
+    controls.hidden = true;
+    const title = next === "switch" ? "Switch to staging" : "Update Lumiverse";
+    cover.setAttribute("aria-label", "Play guide, " + title + ", " + duration + " seconds");
+    canvas.setAttribute("aria-label", title + ". The written steps below describe the animation.");
+    cover.querySelector(".time").textContent = "0:" + duration;
+    choices.querySelectorAll("button").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.guide === next)));
+    list.querySelectorAll("li[data-for]").forEach((item) => {
+      item.hidden = item.getAttribute("data-for") !== next;
+    });
+    render(0);
+  }
+  choices.querySelectorAll("button").forEach((button) => {
+    button.onclick = () => {
+      const next = button.dataset.guide;
+      if ((next === "update" || next === "switch") && guide !== next)
+        selectGuide(next);
+    };
+  });
   function render(time) {
     position = Math.min(duration, time);
-    drawGuide(canvas, position);
+    drawGuide(canvas, position, guide);
     range.value = String(position);
-    clock.textContent = "0:" + String(Math.floor(position)).padStart(2, "0") + " / 0:24";
+    clock.textContent = "0:" + String(Math.floor(position)).padStart(2, "0") + " / 0:" + duration;
   }
   function tick(now) {
     if (!playing)
@@ -489,20 +681,8 @@ export function showUpdate(host) {
     if (!list.hidden)
       list.scrollIntoView({ block: "nearest" });
   };
-  pane.querySelector(".close").onclick = () => modal.dismiss();
-  const escape = (event) => {
-    if (event.key === "Escape" && !document.fullscreenElement)
-      modal.dismiss();
-  };
-  root.addEventListener("keydown", escape);
-  modal.onDismiss(() => {
-    play(false);
-    root.removeEventListener("keydown", escape);
-  });
-  render(0);
-  root.tabIndex = -1;
-  root.focus({ preventScroll: true });
-  return () => modal.dismiss();
+  modal.onDismiss(() => play(false));
+  selectGuide(guide);
 }
 export function checkHost(host, mount) {
   let state = "waiting";
@@ -539,7 +719,7 @@ export function checkHost(host, mount) {
     if (!reply.supported) {
       state = "blocked";
       pending.length = 0;
-      teardown = showUpdate(host);
+      teardown = showUpdate(host, reply.branch);
       return;
     }
     state = "starting";
@@ -577,6 +757,16 @@ export function checkHost(host, mount) {
 }
 
 const names=["Example Notes","Example Themes","Example Atlas"];
+const query=new URLSearchParams(location.search);
+const select=document.querySelector('select');
+const apk=document.querySelector('#apk');
+function localMode(enabled){
+  apk.setAttribute('aria-pressed',String(enabled));
+  select.disabled=enabled;
+}
+localMode(query.has('apk'));
+apk.onclick=()=>localMode(!select.disabled);
+select.value=query.has('branch')?(query.get('branch')==='staging'?'staging':query.get('branch')==='main'?'main':'unknown'):'main';
 const host={manifest:{name:names[0]},ui:{showModal({title,width,maxHeight}){
 const backdrop=document.createElement("div");backdrop.className="backdrop";
 backdrop.innerHTML='<section class="panel" role="dialog" aria-modal="true" aria-labelledby="title"><header><h3 id="title"></h3><button aria-label="Close">×</button></header><div class="body"><div data-spindle-modal></div></div></section>';
@@ -587,11 +777,13 @@ const dismiss=()=>{if(!backdrop.isConnected)return;backdrop.remove();for(const f
 backdrop.onclick=e=>{if(e.target===backdrop)dismiss()};backdrop.querySelector('button').onclick=dismiss;
 document.body.append(backdrop);
 return {root:backdrop.querySelector('[data-spindle-modal]'),onDismiss:fn=>handlers.add(fn),dismiss};
-}},onBackendMessage(fn){this.receiver=fn;return ()=>{this.receiver=undefined}},sendToBackend(message){if(message.type==="lv_host_check")queueMicrotask(()=>this.receiver?.({type:"lv_host_support",supported:false}))}};
+}},onBackendMessage(fn){this.receiver=fn;return ()=>{this.receiver=undefined}},sendToBackend(message){if(message.type==="lv_host_check")queueMicrotask(()=>this.receiver?.({type:"lv_host_support",supported:false,branch:select.value==='unknown'?null:select.value}))}};
 function preview(all=false){
+  window.__LUMIVERSE_ANDROID_LOCAL__=select.disabled;
   for(const name of all?names:names.slice(0,1))
     checkHost({...host,manifest:{name}},()=>{throw new Error("Unexpected activation")});
 }
-document.querySelector('#open').onclick=()=>preview(); document.querySelector('#many').onclick=()=>preview(true);
-preview();
+document.querySelector('#open').onclick=()=>preview();
+document.querySelector('#many').onclick=()=>preview(true);
+preview(query.has('all'));
 </script></html>

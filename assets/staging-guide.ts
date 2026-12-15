@@ -1,7 +1,9 @@
-// Both the inline player and the exported film use this timeline.
-export const duration = 24;
+// The inline player and MP4 exports share the same timelines.
+export type Guide = "switch" | "update";
+export const durations = { switch: 24, update: 28 };
 
-export function drawGuide(canvas: HTMLCanvasElement, t: number) {
+export function drawGuide(canvas: HTMLCanvasElement, t: number, guide: Guide = "switch") {
+  const updating = guide === "update";
   const c = canvas.getContext("2d")!;
   const white = "#faf9ff", dim = "#b4bad4", lilac = "#bda8ff", mint = "#74ecd2";
   const tau = Math.PI * 2;
@@ -101,18 +103,33 @@ export function drawGuide(canvas: HTMLCanvasElement, t: number) {
     const gradient = c.createLinearGradient(770, 149, 1100, 540);
     gradient.addColorStop(0, "#ac82ff"); gradient.addColorStop(.52, "#eddbff"); gradient.addColorStop(1, "#5be4ff");
     c.save(); c.translate(0, Math.sin(t * 2) * 6);
-    const line = "M832 523V182M832 499C832 312 1064 436 1064 229";
     c.shadowColor = "#9764ff"; c.shadowBlur = 46;
-    path(line, gradient, 22); path(line, "#ffffff88", 5);
-    for (const [x,y,color] of [[832,182,"#bf97ff"],[832,523,"#92dcff"],[1064,229,mint]] as const) {
-      glow(x,y,115,color+"85"); circle(x,y,54,gradient); circle(x,y,38,"#211c46"); circle(x,y,19,color);
-      circle(x-5,y-6,6,white);
+    if (updating) {
+      glow(935,353,264,"#624ab989");
+      c.save(); c.translate(935,353); c.rotate(t*.46);
+      for (let i=0;i<2;i++) {
+        c.rotate(Math.PI);
+        const arc="M-170 -10A170 170 0 0 1 151 -78L161 -151M151 -78L80 -95";
+        path(arc,i?mint:lilac,23); path(arc,"#ffffff88",5);
+      }
+      c.restore();
+      c.save(); c.translate(0,8*Math.sin(4*t));
+      path("M935 269V402M873 345L935 407L997 345",gradient,25);
+      path("M935 269V402M873 345L935 407L997 345","#ffffffaa",5); c.restore();
+      path("M870 449H1000",mint,13);
+    } else {
+      const line = "M832 523V182M832 499C832 312 1064 436 1064 229";
+      path(line, gradient, 22); path(line, "#ffffff88", 5);
+      for (const [x,y,color] of [[832,182,"#bf97ff"],[832,523,"#92dcff"],[1064,229,mint]] as const) {
+        glow(x,y,115,color+"85"); circle(x,y,54,gradient); circle(x,y,38,"#211c46"); circle(x,y,19,color);
+        circle(x-5,y-6,6,white);
+      }
     }
     c.restore();
     text("L U M I V E R S E", 82, 146, 23, "#d0c2ff", 700, 2);
-    text("Switch to", 76, 289, 111, white, 700, -5);
+    text(updating?"Update":"Switch to", 76, 289, 111, white, 700, -5);
     const g = c.createLinearGradient(70,0,530,0); g.addColorStop(0, "#be98ff"); g.addColorStop(1,"#8cd9ff");
-    text("staging", 74, 412, 130, g, 740, -6);
+    text(updating?"Lumiverse":"staging", 74, 412, updating?113:130, g, 740, -6);
     text("Operator settings guide", 83, 502, 35, "#d1d4e8", 450);
   });
   scene(2.2, 7.6, () => {
@@ -181,13 +198,85 @@ export function drawGuide(canvas: HTMLCanvasElement, t: number) {
         const x=456+241*(i%3), y=i<3?344:469;
         box(x,y,219,108,12,"#1c2032","#36394e");
         text(label,x+20,y+37,21,dim,600);
-        if(i<3) box(x+20,y+65,96,12,6,"#41475e");
+        if(i<3 || (updating && i===4)) box(x+20,y+65,96,12,6,"#41475e");
+        else if(updating && i===3) text("staging",x+20,y+82,29,white,650);
         else text(["main","1.2.5","Connected"][i-3]!,x+20,y+82,29,i===5?mint:white,650);
       });
       text("Server Controls",457,631,30,white,650);
     }
     point(312,578,(t-8.9)*.86);
   });
+  if (updating) {
+    scene(11.2,18.7,()=>{
+      const available=t>=14.75;
+      step(3,available?"Choose Apply Update":"Check for Updates",available?
+        "Apply Update appears only when an update is available.":
+        "In Server Controls, check for updates on your current branch.");
+      box(70,211,1140,448,26,"#121525","#49445f");
+      text("RUNNER IPC",114,283,23,dim,650,1);
+      circle(317,274,8,mint); text("Connected",340,284,30,mint,620);
+      if(available) {
+        c.save();c.globalAlpha*=ease((t-14.75)*3);
+        box(854,241,308,66,33,"#153838","#337363");
+        icon(877,256,1.45,check,mint);
+        text("3 updates available",925,282,24,mint,600);c.restore();
+      } else if(t>=13.36) {
+        c.beginPath();c.arc(817,273,16,t*6,t*6+4.6);c.lineWidth=4;c.strokeStyle=lilac;c.stroke();
+        text("Checking for updates...",854,282,25,lilac,570);
+      }
+      path("M111 330h1054","#343951",2);
+      text("Server Controls",111,393,37,white,650);
+      const shift=move(0,328,(t-14.75)*2.4);
+      box(111,430,349,81,14,"#25293d","#464a66");
+      icon(137,453,1.4,"M21 5v6h-6M3 19v-6h6M21 11A9 9 0 0 0 4 8M3 13A9 9 0 0 0 20 16",lilac);
+      text("Check for Updates",185,480,28,white,570);
+      if(available){
+        c.save();c.globalAlpha*=ease((t-15.04)*3);
+        box(480,430,308,81,14,"#bfaff8");
+        icon(507,453,1.4,"M12 3v12M6 9l6 6 6-6M3 16v5h18v-5","#201637");
+        text("Apply Update",557,480,29,"#201637",650);c.restore();
+      }
+      box(480+shift,430,328,81,14,"#25293d","#464a66");
+      icon(506+shift,453,1.4,branch);text("Switch to main",560+shift,480,27,dim,550);
+      const restartX=available?111:828, restartY=available?536:430;
+      box(restartX,restartY,300,81,14,"#25293d","#464a66");
+      text("Restart Server",restartX+57,restartY+50,27,dim,550);
+      text("Shut Down",available?481:143,586,26,"#f7a8b6",550);
+      if(!available)focus(111,430,349,81,t-11.65);
+      focus(475,425,318,91,t-15.48);
+      point(387,493,(t-12.02)*.8);
+      point(702,493,(t-15.92)*.76,378,546);
+    });
+    scene(18.7,24.2,()=>{
+      step(4,"Confirm Update & Restart","Save your work and warn everyone on the server first.");
+      box(145,215,990,436,27,"#171a2e","#57526d");
+      circle(220,290,32,"#473749");text("!",214,301,34,"#ffd19c",730);
+      text("Apply Update",278,304,42,white,660,-.8);
+      text("This will pull the latest changes (3 commits), reinstall",198,378,32,"#dadeef");
+      text("dependencies, rebuild the frontend, and restart the",198,425,32,"#dadeef");
+      text("server. Your browser will temporarily disconnect.",198,472,32,"#dadeef");
+      text("Cancel",566,576,30,dim,550);
+      box(716,524,365,82,16,"#c6afff");
+      text("Update & Restart",774,575,30,"#1d1436",660);
+      focus(711,519,375,92,t-20.3);point(985,586,(t-21.45)*.74);
+    });
+    scene(24.2,29,()=>{
+      step(5,"Wait for Lumiverse to reconnect","Once you’re back, reopen the extension.");
+      const u=ease((t-26.06)*2.5);
+      box(279,260,722,323,28,"#15192b","#4f4c6c");
+      glow(640,390,157,u?"#43e1bd55":"#7962e748");
+      if(!u){
+        c.beginPath();c.arc(640,384,48,t*5,t*5+4.7);c.lineWidth=9;c.strokeStyle=lilac;c.stroke();
+        text("Reconnecting…",503,506,40,white,590,-.5);
+      }else{
+        circle(640,384,62*u,"#1e524f");
+        c.save();c.globalAlpha*=u;icon(601,345,3.25,check,mint);
+        text("Back online",532,512,41,mint,660,-.6);c.restore();
+      }
+    });
+    c.restore();
+    return;
+  }
   scene(11.2, 15.7, () => {
     step(3,"Choose Switch to staging","Check that Branch is main and Runner IPC is connected.");
     box(70,211,1140,448,26,"#121525","#49445f");
