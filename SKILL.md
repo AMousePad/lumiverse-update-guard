@@ -1,0 +1,47 @@
+---
+name: lumiverse-update-guard
+description: Add or audit the shared Lumiverse update warning in a Spindle extension. Use for capability-based startup checks, one attributed dialog across extensions, and the animated guide to switching to staging.
+---
+
+# Lumiverse update guard
+
+Work in the selected extension's directory. The bundled implementation requires
+`account-scoped-rpc-pool-v1` at level 1. It blocks normal startup when the
+worker lacks the feature. It never changes the server branch.
+
+## Inspect the extension
+
+- Read `spindle.json`, the build configuration, the worker entry, and the frontend setup and teardown. Follow source imports back from generated bundles. Check for an existing guard and for handlers using `lv_host_check` or `lv_host_support`.
+- Use the feature the extension actually needs. For a different capability, verify its key, level and runtime against the target Spindle API. Verify that switching to staging would actually help before reusing this wording and guide. A version or branch label alone cannot establish support.
+- The bundled files use AGPL-3.0-only, inherited from LumiCache. Keep [the license](LICENSE) with copies. If the project's licensing choice conflicts or is unclear, flag it before copying and offer a plan.
+
+## Integrate
+
+For a worker started by module evaluation and a frontend exporting synchronous
+`setup(ctx)` with optional cleanup, run the helper from the extension root.
+Replace both example paths with the actual source files. It needs Node.js 18+
+or Bun. The first command reports the plan. Use the second for a requested implementation.
+
+```sh
+node "${CLAUDE_SKILL_DIR}/scripts/scaffold.mjs" src/backend.ts src/frontend.ts
+node "${CLAUDE_SKILL_DIR}/scripts/scaffold.mjs" src/backend.ts src/frontend.ts --write
+```
+
+1. Point the build inputs at `src/lumiverse-update/host-backend.ts` and `src/lumiverse-update/host-frontend.ts`. Preserve output paths and existing flags. Bundle the worker's conditional import into the delivered worker. Check browser and worker targets, DOM typings, top-level await, and the installed Spindle types. The helper only creates source files and a license.
+2. Keep the real worker behind the capability check. Retain the authenticated probe responder even when blocked. Reply to the sender and originating session. Ignore probes in any catch-all application handler. Never read a user ID from the message body.
+3. Move frontend startup side effects inside setup. Pass the guarded context into the original mount and return the guard's cleanup. If the entry has async setup, other exports, a framework adapter or an earlier check, adapt the wrappers and test the lifecycle. For a backend-only project, provide a small frontend with `checkHost(ctx, () => {})` and a matching manifest entry if the user wants the dialog. A frontend-only project needs a worker to check this worker-only capability.
+4. Keep the shared `data-lv-staging-guide` marker, open shadow root and `.others` list. Use `ctx.manifest.name` and text nodes. The first extension owns the dialog. Other participants add their names while it is open. Each independent document has its own dialog. Reuse this marker only for the same remediation.
+5. Keep [the canvas animation](assets/staging-guide.ts) in the frontend. [The MP4](assets/Lumiverse-staging.mp4) and [standalone preview](assets/preview.html) are for demonstration. Neither needs to ship with an extension. The preview simulates missing support locally.
+
+For manual integration, adapt [the worker](assets/host-backend.ts),
+[the frontend](assets/host-frontend.ts), and [the modal and handshake](assets/host-update.ts).
+Do not fall back to global RPC. Passing this check does not migrate RPC code.
+Verify that endpoints, delayed notifications, permission probes and cleanup
+run under the originating authenticated account when the extension uses them.
+
+## Verify
+
+- Run the project's relevant checks. With a mock worker, test both a missing capability on a high version and the feature present on a low version. Only the latter may start the real backend. Check sender and session routing.
+- In a browser, load two independently bundled copies with different manifest names. Expect one dialog, the first name in its title, and the other once in the list. Try a repeated name, dismissal, narrow screens, playback, seeking, written steps and keyboard controls.
+- Confirm that startup messages reach mounted listeners once. Unload before a delayed reply and check that nothing mounts. A disconnected worker must not be reported as a missing capability.
+- Report changed inputs, any untested paths and whether verification used a fixture or a live host. Use simulated branch changes for testing.

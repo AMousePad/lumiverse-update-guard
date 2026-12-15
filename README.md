@@ -1,0 +1,34 @@
+# Lumiverse Update Guard
+
+A Claude Code skill for developers building Lumiverse Spindle extensions. It adds a startup check and a shared update dialog with a 24-second animated guide to switching to staging.
+
+[Download the skill ZIP](https://github.com/AMousePad/lumiverse-update-guard/releases/latest/download/lumiverse-update-guard.zip) · [Download the MP4](https://github.com/AMousePad/lumiverse-update-guard/releases/latest/download/Lumiverse-staging.mp4)
+
+## Install in Claude Code
+
+1. Extract the skill ZIP into `~/.claude/skills/` for personal use or `.claude/skills/` in an extension repository for project use.
+2. Check that the extracted folder contains `lumiverse-update-guard/SKILL.md`.
+3. Open Claude Code in your extension directory and run `/lumiverse-update-guard`.
+
+To try the dialog before integrating it, open [assets/preview.html](assets/preview.html) locally in a browser. Dismiss the example and choose **Three extensions** to see how multiple requests share one dialog. The demo runs offline and leaves your server unchanged.
+
+<img src="preview.png" width="600" alt="One update dialog for three example extensions, with the staging guide and written instructions">
+
+## How it works
+
+The worker checks for `account-scoped-rpc-pool-v1` at level 1. It loads the extension backend only when the feature is available. The frontend waits for the worker’s answer before starting the extension.
+
+When the feature is missing, the first participating extension opens a dialog under its manifest name. Other participating extensions on that page add their names to the open dialog. The guide explains how the server owner can switch branches and warns that the server will restart for everyone.
+
+## Integration notes
+
+- The helper targets a worker that starts on import and a frontend that exports a synchronous `setup(ctx)`. It supports Node.js 18+ or Bun. Run it without `--write` to see the plan first.
+- The helper creates files under `src/lumiverse-update/` and protects existing edits. Point your build at the generated worker and frontend entry points. Keep the output paths your manifest expects.
+- The dialog draws the animation locally. The standalone MP4 and preview can stay out of your extension bundle.
+- This guard checks host support. Extensions that use shared RPC still need to register endpoints, publish updates and clean up under the originating account.
+
+See [SKILL.md](SKILL.md) for the integration steps and verification checklist.
+
+## License
+
+[AGPL-3.0-only](LICENSE). The bundled implementation comes from [LumiCache](https://github.com/AMousePad/LumiCache).
