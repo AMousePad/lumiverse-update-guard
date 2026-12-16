@@ -1,6 +1,6 @@
 # Lumiverse Update Guard
 
-A Claude Code skill for developers building Lumiverse Spindle extensions. It adds a startup check and a shared dialog with instructions for the server’s branch or the locally hosted Android app.
+A Claude Code skill for developers building Lumiverse Spindle extensions. It adds a startup check and a shared dialog with instructions for the server’s branch, Lumiverse Desktop or the locally hosted Android app. It also tells the user when the extension itself crashes on startup.
 
 [Download the skill ZIP](https://github.com/AMousePad/lumiverse-update-guard/releases/latest/download/lumiverse-update-guard.zip) · [Update Lumiverse (28s)](https://github.com/AMousePad/lumiverse-update-guard/releases/latest/download/Lumiverse-update.mp4) · [Switch to staging (24s)](https://github.com/AMousePad/lumiverse-update-guard/releases/latest/download/Lumiverse-staging.mp4)
 
@@ -10,7 +10,7 @@ A Claude Code skill for developers building Lumiverse Spindle extensions. It add
 2. Check that the extracted folder contains `lumiverse-update-guard/SKILL.md`.
 3. Open Claude Code in your extension directory and run `/lumiverse-update-guard`.
 
-To try the dialog before integrating it, open [assets/preview.html](assets/preview.html) locally in a browser. Dismiss the example, change **Simulated branch** or select **Local Android APK**, and choose **Three extensions** to see how multiple requests share one dialog. The demo runs offline and leaves your server unchanged.
+To try the dialog before integrating it, open [assets/preview.html](assets/preview.html) locally in a browser. Dismiss the example, change **Simulated branch** or select **Local Android APK** or **Lumiverse Desktop**, and choose **Three extensions** to see how multiple requests share one dialog. **Startup crash** shows the crash notice. The demo runs offline and leaves your server unchanged.
 
 <img src="preview.png" width="600" alt="One update dialog for three example extensions, with the staging guide and written instructions">
 
@@ -23,11 +23,16 @@ When the feature is missing, the first participating extension opens a dialog un
 | Installation | Guide |
 | --- | --- |
 | Android app hosting on this device | Check for an APK update or wait for the next nightly |
+| Lumiverse Desktop with its built-in server | Update from the tray menu under **Desktop Updates** |
 | `main` | Switch to staging |
 | `staging` | Check for updates, apply the update and restart |
 | Custom or unknown | Update first, with a choice to view the staging guide |
 
-The [Android app](https://github.com/prolix-oc/Lumiverse-AndroidApp#nightly-apks) can also connect to a remote server. In that case, the server’s branch determines which guide appears. Both server guides warn the owner about the restart. The skill never installs an APK, updates the server or switches branches itself.
+The [Android app](https://github.com/prolix-oc/Lumiverse-AndroidApp#nightly-apks) can also connect to a remote server. In that case, the server’s branch determines which guide appears. A Desktop window connected to a git checkout, or to a remote server running from one, also follows the server’s branch.
+
+Both server guides warn the owner about the restart. The skill never installs an APK, updates the server or switches branches itself.
+
+If the extension’s backend or frontend throws while starting, the user sees a **Failed to start** dialog with the error. If the backend stays silent for about a minute, a **Not responding** dialog appears and closes when it recovers.
 
 ## Integration notes
 
