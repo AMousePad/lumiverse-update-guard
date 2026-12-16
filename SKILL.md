@@ -13,6 +13,7 @@ worker lacks the feature. It never changes the server branch.
 
 - Read `spindle.json`, the build configuration, the worker entry, and the frontend setup and teardown. Follow source imports back from generated bundles. Check for an existing guard and for handlers using `lv_host_check` or `lv_host_support`.
 - Use the feature the extension actually needs. For a different capability, verify its key, level and runtime against the target Spindle API. Verify that switching to staging would actually help before reusing this wording and guide. A version or branch label alone cannot establish support.
+- Look for an older popup that compares the host version with `minimum_lumiverse_version`. Remove the popup, its message type and the check behind it, along with tests that only cover them. It can open on top of the shared dialog, and telling the user only to update leaves people on main stuck. Keep version details used for logs or diagnostics, and keep the manifest field.
 - The bundled files use AGPL-3.0-only, inherited from LumiCache. Keep [the license](LICENSE) with copies. If the project's licensing choice conflicts or is unclear, flag it before copying and offer a plan.
 
 ## Integrate
@@ -51,4 +52,5 @@ run under the originating authenticated account when the extension uses them.
 - Throw from the real backend, then from the frontend mount. Each should open one **Failed to start** dialog with the error and mount nothing. Delay the worker past a minute and check that **Not responding** appears, then closes once it answers.
 - In a browser, load two independently bundled copies with different manifest names. Expect one dialog, the first name in its title, and the other once in the list. Try a repeated name, dismissal, narrow screens, playback, seeking, written steps and keyboard controls.
 - Confirm that startup messages reach mounted listeners once. Unload before a delayed reply and check that nothing mounts. A disconnected worker must not be reported as a missing capability or a confirmed crash.
+- Load an unsupported host and confirm the shared dialog is the only update prompt the extension opens.
 - Report changed inputs, any untested paths and whether verification used a fixture or a live host. Use simulated branch changes for testing.

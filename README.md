@@ -38,6 +38,7 @@ If the extension’s backend or frontend throws while starting, the user sees a 
 
 - The helper targets a worker that starts on import and a frontend that exports a synchronous `setup(ctx)`. It supports Node.js 18+ or Bun. Run it without `--write` to see the plan first.
 - The helper creates files under `src/lumiverse-update/` and protects existing edits. Point your build at the generated worker and frontend entry points. Keep the output paths your manifest expects.
+- Remove any older minimum-version popup when you add the guard. It can cover the shared dialog.
 - The dialog draws both animations locally. The standalone videos and preview can stay out of your extension bundle.
 - This guard checks host support. Extensions that use shared RPC still need to register endpoints, publish updates and clean up under the originating account.
 
